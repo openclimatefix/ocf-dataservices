@@ -38,14 +38,18 @@ Dependencies flow in one direction:
 | `ecmwflive-data` | `ecmwflive-data` | `hres_west_europe`, `hres_india` | ECMWF real-time S3 GRIB dissemination |
 | `ecmwfmars-data` | `ecmwfmars-data` | `ens_uk`, `hres_west_europe` | ECMWF MARS archive API |
 | `metoffice-data` | `metoffice-data` | `global_west_europe`, `global_india`, `ukv_uk` | MetOffice Weather DataHub order API |
+| `metofficeaws-data` | `metofficeaws-data` | `ukv_uk`, `global_west_europe` | MetOffice AWS Open Data NetCDF bucket |
 
 ## Asset tiers: L0 / L1 / L2
 
 Dagster assets are organized into three tiers:
 
 - **L0 (raw)**: Data stored in its original format (such as a multi-message GRIB file) via
-  `RawFileIOManager`. Each L0 file is verified for minimum byte size (`>= 100 KB`), the leading
-  `GRIB` magic header, and the trailing `7777` end-of-message marker.
+  `RawFileIOManager`. Each GRIB L0 file is verified for minimum byte size (`>= 100 KB`), the
+  leading `GRIB` magic header, and the trailing `7777` end-of-message marker. NetCDF L0 files
+  (`file_extension=".nc"`, used by `metofficeaws-data`) must carry the HDF5 signature and the
+  root attribute `ocf_complete=1`. Files are moved into place atomically (copy, fsync,
+  `os.replace`), so readers never observe a partially written L0 file.
 - **L1 (validated)**: Data parsed into an `xarray.Dataset`, renamed to canonical variable names,
   converted to standard units, and validated against a `pandera` schema. `XarrayIcechunkIOManager`
   writes the dataset to an Icechunk repository and updates the monthly `stats` group. Machine
@@ -61,7 +65,7 @@ To run a single forecast initialization time in a container:
 
 ```bash
 docker run --rm --env-file .env \
-  ghcr.io/openclimatefix/ocf-dataservices:devsjc-rewrite \
+  ghcr.io/openclimatefix/ocf-dataservices:latest \
   ecmwfmars-data \
   --product hres_west_europe \
   --init-time 2026-01-10T12:00 \
@@ -72,7 +76,7 @@ To run a range of forecast initialization times:
 
 ```bash
 docker run --rm --env-file .env \
-  ghcr.io/openclimatefix/ocf-dataservices:devsjc-rewrite \
+  ghcr.io/openclimatefix/ocf-dataservices:latest \
   ceda-data \
   --product ukv_uk \
   --start 2024-01-01T00:00 \

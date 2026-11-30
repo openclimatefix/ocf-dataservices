@@ -42,10 +42,17 @@ from .nwp_variables import (
     wind_v_200m,
 )
 from .um_grib import normalize_um_variables, read_um_grib_datasets
-from .validation import MIN_GRIB_SIZE_BYTES, is_valid_grib_file, validates
+from .validation import (
+    MIN_GRIB_SIZE_BYTES,
+    MIN_NETCDF_SIZE_BYTES,
+    is_valid_grib_file,
+    is_valid_netcdf_file,
+    validates,
+)
 
 __all__ = [
     "MIN_GRIB_SIZE_BYTES",
+    "MIN_NETCDF_SIZE_BYTES",
     "EcmwfHresSchema",
     "NwpDatasetSchema",
     "categorical_precipitation_type_surface",
@@ -60,6 +67,7 @@ __all__ = [
     "high_cloud_cover",
     "init_time_coord",
     "is_valid_grib_file",
+    "is_valid_netcdf_file",
     "latitude",
     "longitude",
     "low_cloud_cover",
