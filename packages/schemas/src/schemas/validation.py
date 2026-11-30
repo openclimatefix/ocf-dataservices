@@ -4,12 +4,15 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import ParamSpec
 
+import numpy as np
 import pandera.xarray as pa
 import xarray as xr
 
 P = ParamSpec("P")
 
 MIN_GRIB_SIZE_BYTES = 100_000
+MIN_NETCDF_SIZE_BYTES = 10_000
+HDF5_SIGNATURE = b"\x89HDF\r\n\x1a\n"
 
 
 def is_valid_grib_file(
@@ -27,6 +30,31 @@ def is_valid_grib_file(
             f.seek(-4, os.SEEK_END)
             return f.read(4) == b"7777"
     except OSError:
+        return False
+
+
+def is_valid_netcdf_file(
+    path: Path | str,
+    min_size_bytes: int = MIN_NETCDF_SIZE_BYTES,
+) -> bool:
+    """Return True if `path` is a complete NetCDF4/HDF5 L0 file.
+
+    The file must exist, be >= `min_size_bytes`, start with the HDF5 signature, open cleanly with
+    `h5netcdf`, and carry the root attribute `ocf_complete == 1`. Writers stamp `ocf_complete`
+    only after every slice has been written, so partially written files are rejected.
+    """
+    import h5netcdf
+
+    file_path = Path(path)
+    try:
+        if not file_path.is_file() or file_path.stat().st_size < min_size_bytes:
+            return False
+        with file_path.open("rb") as f:
+            if f.read(len(HDF5_SIGNATURE)) != HDF5_SIGNATURE:
+                return False
+        with h5netcdf.File(file_path, "r") as nc:
+            return int(np.asarray(nc.attrs.get("ocf_complete", 0)).item()) == 1
+    except Exception:  # noqa: BLE001
         return False
 
 

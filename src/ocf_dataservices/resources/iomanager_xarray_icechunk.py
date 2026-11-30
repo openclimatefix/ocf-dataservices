@@ -53,9 +53,7 @@ def _render_var_svg(
         f'viewBox="0 0 {w} {h}" style="font-family:sans-serif;font-size:10px;background:#fff">'
         f'<text x="16" y="14" font-weight="bold" font-size="11" fill="#111">{title}</text>'
         f'<text x="192" y="34" fill="#475569">{vmax:.3g}</text>'
-        f'<text x="192" y="114" fill="#475569">{vmin:.3g}</text>'
-        + "".join(rects)
-        + "</svg>"
+        f'<text x="192" y="114" fill="#475569">{vmin:.3g}</text>' + "".join(rects) + "</svg>"
     )
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("ascii")
 

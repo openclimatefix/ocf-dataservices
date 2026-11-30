@@ -111,7 +111,7 @@ def _poll_and_download_mars_l0(
         url_file_path.unlink(missing_ok=True)
         try:
             client.cleanup(poll_url)
-        except (APIException, urllib.error.URLError, ConnectionError):
+        except APIException, urllib.error.URLError, ConnectionError:
             pass
         raise dg.RetryRequested(max_retries=1000, seconds_to_wait=random.randint(300, 600))
 

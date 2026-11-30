@@ -28,6 +28,7 @@ dependencies = [
     "ecmwflive-data",
     "metoffice-data",
     "ceda-data",
+    "metofficeaws-data",
     "xarray>=2026.7.0",
 ]
 
@@ -61,6 +62,7 @@ storage = { workspace = true }
 ecmwflive-data = { workspace = true }
 metoffice-data = { workspace = true }
 ceda-data = { workspace = true }
+metofficeaws-data = { workspace = true }
 
 
 [tool.hatch.build.targets.wheel]

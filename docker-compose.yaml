@@ -40,14 +40,14 @@ services:
   # run launcher to use this same image when launching runs in a new container as well.
   dagster-codeserver:
     container_name: dagster-codeserver
-    image: ghcr.io/openclimatefix/ocf-dataservices:devsjc-rewrite
+    image: ghcr.io/openclimatefix/ocf-dataservices:latest
     restart: always
     pull_policy: always
     env_file:
       - .env
     environment:
       <<: *postgres-variables
-      DAGSTER_CURRENT_IMAGE: "ghcr.io/openclimatefix/ocf-dataservices:devsjc-rewrite"
+      DAGSTER_CURRENT_IMAGE: "ghcr.io/openclimatefix/ocf-dataservices:latest"
       DAGSTER_HOME: "/opt/dagster/home"
     configs: *dagster-configs
     networks: ["dagster-network"]
@@ -57,7 +57,7 @@ services:
   # a queue and later dequeued and launched by dagster-daemon.
   dagster-webserver:
     container_name: dagster-webserver
-    image: ghcr.io/openclimatefix/ocf-dataservices:devsjc-rewrite
+    image: ghcr.io/openclimatefix/ocf-dataservices:latest
     pull_policy: always
     command: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3008", "-w", "/opt/dagster/home/workspace.yaml"]
     ports:
@@ -84,7 +84,7 @@ services:
   # off of the queue and launching them, as well as creating runs from schedules or sensors.
   dagster-daemon:
     container_name: dagster-daemon
-    image: ghcr.io/openclimatefix/ocf-dataservices:devsjc-rewrite
+    image: ghcr.io/openclimatefix/ocf-dataservices:latest
     pull_policy: always
     command: ["dagster-daemon", "run", "-w", "/opt/dagster/home/workspace.yaml"]
     restart: on-failure
@@ -92,7 +92,7 @@ services:
       - .env
     environment:
       <<: *postgres-variables
-      DAGSTER_CURRENT_IMAGE: "ghcr.io/openclimatefix/ocf-dataservices:devsjc-rewrite"
+      DAGSTER_CURRENT_IMAGE: "ghcr.io/openclimatefix/ocf-dataservices:latest"
       DAGSTER_HOME: "/opt/dagster/home"
     configs: *dagster-configs
     volumes:
