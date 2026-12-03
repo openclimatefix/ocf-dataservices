@@ -28,7 +28,16 @@ ecmwf_ens_partitions = dg.TimeWindowPartitionsDefinition(
     fmt="%Y-%m-%dT%H:%M",
     end_offset=-2,  # Delay keys by 2 intervals (~12 hours) to match availability lag
 )
-"""One partition per 6-hourly ECMWF run (00Z, 06Z, 12Z, 18Z). ``end_offset=-2`` allows data time to land."""
+"""One partition per 6-hourly ECMWF ENS run (00Z, 06Z, 12Z, 18Z). ``end_offset=-2`` allows data time to land."""
+
+ecmwf_hres_partitions = dg.TimeWindowPartitionsDefinition(
+    cron_schedule="0 0,6,12,18 * * *",
+    start="2019-06-01T00:00",
+    timezone="UTC",
+    fmt="%Y-%m-%dT%H:%M",
+    end_offset=-2,  # Delay keys by 2 intervals (~12 hours) to match availability lag
+)
+"""One partition per 6-hourly ECMWF HRES run from June 2019 onwards."""
 
 
 def _poll_and_download_mars_l0(
@@ -209,7 +218,7 @@ def l1_mars_ecmwf_ens_uk_v1(
 
 @dg.asset(
     key_prefix="nwp",
-    partitions_def=ecmwf_ens_partitions,
+    partitions_def=ecmwf_hres_partitions,
     group_name="L0",
     pool="ecmwf_mars",
     io_manager_key="l0_io_manager",
@@ -239,7 +248,7 @@ def l0_mars_ecmwf_hres_west_europe_v1(
 
 @dg.asset(
     key_prefix="nwp",
-    partitions_def=ecmwf_ens_partitions,
+    partitions_def=ecmwf_hres_partitions,
     group_name="L1",
     pool="l1_mars_ecmwf_hres_west_europe",
     io_manager_key="l1_io_manager",
